@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Quartermaster
+## Notes: Guild DKP and raid loot auctions
+## SavedVariables: QuartermasterDB
+## AllowLoadGameType: camelot
+
+Rules.lua
+Client.lua
+Ledger.lua
+Auctions.lua
+Windows.lua
+Main.lua

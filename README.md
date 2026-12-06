@@ -1,5 +1,8 @@
 # quartermaster
 
+Quartermaster is a guild companion for World of Warcraft: Forever. The first
+milestone is the in-game [loot and DKP addon](docs/addon.md).
+
 ## Project structure
 
 Use `src/` for application code, `tests/` for tests, `docs/` for project
