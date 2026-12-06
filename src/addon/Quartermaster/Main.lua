@@ -23,6 +23,8 @@ function events.GUILD_ROSTER_UPDATE()
     Windows.updateManagement()
 end
 
+events.PLAYER_GUILD_UPDATE = events.GUILD_ROSTER_UPDATE
+
 function events.LOOT_OPENED()
     if not Client.isMaster() then return end
     Auctions.lootOpen = true
@@ -70,11 +72,14 @@ SlashCmdList.QUARTERMASTER = function(command)
             tostring(Client.master()), tostring(type(GiveMasterLoot) == "function" and type(GetMasterLootCandidate) == "function"),
             tostring(C_ChatInfo and C_ChatInfo.AreOutgoingAddonChatMessagesRestricted
                 and C_ChatInfo.AreOutgoingAddonChatMessagesRestricted())))
+        local rank, label = Client.guildRank(Client.me())
+        Client.notice(("Guild rank: %s (%s) | Officer access: %s"):format(
+            label or "unknown", rank == nil and "unknown" or tostring(rank),
+            Ledger.officer(Client.me()) and "yes" or "no"))
     else
         local rank = command:match("^rank%s+([0-9])$")
         if rank then
-            local member = Client.guild()[Client.me()]
-            if not Ledger.db or not member or member.index ~= 0 then return Client.notice("Only the guild leader can set officer ranks.") end
+            if not Ledger.db or Client.guildRank(Client.me()) ~= 0 then return Client.notice("Only the guild leader can set officer ranks.") end
             if not Ledger.setOfficerRank(tonumber(rank)) then
                 return Client.notice("Choose a cutoff from 2 to 9. The top three guild ranks always have officer access.")
             end

@@ -32,9 +32,11 @@ or most recent auction once you have seen one this session.
 
 Open `/qm` to view your balance. Officers can choose a guild member and enter
 a positive or negative adjustment, force a guild sync, and copy local history.
-The top three guild ranks (indices 0, 1, and 2) have officer access. The guild
-leader can extend access to lower ranks with `/qm rank 3` (cutoff range 2–9).
+Firstbound, High Warden, and Oathkeeper have officer access by default.
+Helping Hand and Kindred have member access. The guild leader can extend access
+to lower ranks with `/qm rank 3` (cutoff range 2–9).
 Run the command with members online to distribute the cutoff to their addons.
+Use `/qm check` to see the rank Quartermaster detects and whether it grants officer access.
 
 New balance changes are sent over guild addon chat. **Force guild sync**
 replays the sender's known ledger to guild members who are online and running

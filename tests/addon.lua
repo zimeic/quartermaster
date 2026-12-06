@@ -120,6 +120,33 @@ equal(#messages, 3)
 equal(messages[1].fields[1], "RANK")
 print("PASS permission checks, guild sync, and transaction deduplication")
 
+local playerRank, playerRankIndex
+function GetGuildInfo(unit)
+    equal(unit, "player")
+    return "Guild", playerRank, playerRankIndex
+end
+currentPlayer = "unlisted"
+for _, example in ipairs({
+    { "Firstbound", 0 }, { "High Warden", 1 }, { "Oathkeeper", 2 },
+    { "Helping Hand", 3 }, { "Kindred", 4 },
+}) do
+    playerRank, playerRankIndex = example[1], 5
+    local order, label = Client.guildRank(currentPlayer)
+    equal(order, example[2])
+    equal(label, playerRank)
+    equal(Ledger.officer(currentPlayer), example[2] <= 2)
+end
+playerRank, playerRankIndex = "High Warden", nil
+assert(Ledger.officer(currentPlayer))
+local previousRosterRank = roster.b.index
+roster.b.rank, roster.b.index = "Oathkeeper", nil
+assert(Ledger.officer("b"))
+roster.b.rank, roster.b.index = "Kindred", 1
+assert(not Ledger.officer("b"))
+roster.b.rank, roster.b.index = nil, previousRosterRank
+currentPlayer, playerRank, playerRankIndex = "host", nil, nil
+print("PASS named guild ranks without a matching local roster entry")
+
 local function start()
     items[1] = "[Item]"
     Auctions.lootOpen, Auctions.session = true, (Auctions.session or 0) + 1
@@ -207,6 +234,21 @@ print("PASS raid client bid and results")
 assert(loadfile(folder .. "Windows.lua"))("Quartermaster", Q)
 local Windows = Q.Windows
 local function noop() end
+local officerControlsShown
+Windows.management = { Show = noop }
+Windows.balance = { SetText = noop }
+Windows.officerControls = { SetShown = function(_, shown) officerControlsShown = shown end }
+Windows.history = { SetText = noop }
+date = os.date
+currentPlayer, playerRank = "unlisted", "High Warden"
+Windows.showManagement()
+equal(officerControlsShown, true)
+playerRank = "Helping Hand"
+Windows.showManagement()
+equal(officerControlsShown, false)
+currentPlayer, playerRank = "a", nil
+print("PASS Guild DKP officer interface visibility")
+
 local texture = { SetSize = noop, SetPoint = noop, SetTexture = noop, SetTexCoord = noop }
 local launcher = {
     SetSize = noop, SetPoint = noop, SetFrameLevel = noop, SetHighlightTexture = noop,

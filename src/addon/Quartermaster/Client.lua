@@ -2,6 +2,14 @@ local _, Q = ...
 local Client = { prefix = "QM_DKP1" }
 Q.Client = Client
 
+local guildRankOrder = {
+    ["firstbound"] = 0,
+    ["high warden"] = 1,
+    ["oathkeeper"] = 2,
+    ["helping hand"] = 3,
+    ["kindred"] = 4,
+}
+
 function Client.readable(value)
     return not issecretvalue or not issecretvalue(value)
 end
@@ -34,11 +42,30 @@ function Client.guild()
     for index = 1, GetNumGuildMembers() do
         local name, rank, rankIndex = GetGuildRosterInfo(index)
         local key = Client.name(name)
-        if key and Client.readable(rankIndex) and type(rankIndex) == "number" then
+        if key then
             roster[key] = { name = name, rank = rank, index = rankIndex }
         end
     end
     return roster
+end
+
+local function rankOrder(rank, index)
+    if not Client.readable(rank) or type(rank) ~= "string" then rank = nil end
+    local order = rank and guildRankOrder[rank:lower()]
+    if order ~= nil then return order, rank end
+    if Client.readable(index) and type(index) == "number" then return index, rank end
+    return nil, rank
+end
+
+function Client.guildRank(player)
+    if not player then return end
+    if player == Client.me() then
+        local _, rank, index = GetGuildInfo("player")
+        local order, label = rankOrder(rank, index)
+        if order ~= nil then return order, label end
+    end
+    local member = Client.guild()[player]
+    if member then return rankOrder(member.rank, member.index) end
 end
 
 function Client.master()

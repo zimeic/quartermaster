@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed Guild DKP officer detection when the player's guild roster entry is unavailable.
+
 - Fixed officer access for the top three guild ranks, including existing saved profiles.
 
 - Added a minimap button for Guild DKP, Master Loot, and Loot Auction.

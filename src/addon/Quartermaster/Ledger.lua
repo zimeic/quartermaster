@@ -32,8 +32,8 @@ end
 
 function Ledger.officer(player)
     if not Ledger.db or not player then return false end
-    local member = Client.guild()[player]
-    return member and member.index <= Ledger.db.officerRank
+    local rank = Client.guildRank(player)
+    return rank ~= nil and rank <= Ledger.db.officerRank
 end
 
 function Ledger.balance(player)
@@ -70,11 +70,12 @@ function Ledger.adjust(player, delta, id)
 end
 
 function Ledger.receive(sender, fields)
-    if not Ledger.db or not Ledger.officer(sender) then return end
+    if not Ledger.db then return end
+    local rank = Client.guildRank(sender)
+    if rank == nil or rank > Ledger.db.officerRank then return end
     local kind, id, player, delta = unpack(fields)
     if kind == "RANK" then
-        local member = Client.guild()[sender]
-        if member.index == 0 then Ledger.setOfficerRank(Rules.integer(id)) end
+        if rank == 0 then Ledger.setOfficerRank(Rules.integer(id)) end
     elseif kind == "DKP" and id and id:match("^[%w:-]+$") and player and #player > 0 then
         delta = Rules.integer(delta)
         if delta then Ledger.record(id, player, delta) end
@@ -85,7 +86,7 @@ function Ledger.sync()
     if not Ledger.officer(Client.me()) or Ledger.syncing then return end
     local db, entries, failed = Ledger.db, {}, 0
     for id in pairs(db.changes) do table.insert(entries, id) end
-    if Client.guild()[Client.me()].index == 0 then
+    if Client.guildRank(Client.me()) == 0 then
         Client.send("GUILD", nil, "RANK", db.officerRank)
     end
     Ledger.syncing = true
