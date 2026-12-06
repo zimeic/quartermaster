@@ -46,8 +46,8 @@ print("PASS auction rules")
 
 local now, items, timers, messages, awards = 0, {}, {}, {}, {}
 local roster = {
-    host = { name = "Host", index = 0 }, a = { name = "A", index = 2 },
-    b = { name = "B", index = 2 }, enchanter = { name = "Enchanter", index = 2 },
+    host = { name = "Host", index = 0 }, a = { name = "A", index = 3 },
+    b = { name = "B", index = 2 }, enchanter = { name = "Enchanter", index = 1 },
 }
 local currentPlayer, currentMaster = "host", "host"
 local function raid()
@@ -90,11 +90,29 @@ C_ChatInfo = { SendAddonMessage = function(_, payload, channel, target)
 end }
 Q.Windows = { refreshLoot = function() end, showAuction = function() end, refreshAuction = function() end }
 Ledger.initialize()
+equal(Ledger.db.officerRank, 2)
+Ledger.db.officerRank = 1
+local existingGuild = Ledger.db
+Ledger.initialize()
+equal(Ledger.db, existingGuild)
+equal(Ledger.db.officerRank, 2)
+assert(Ledger.officer("host") and Ledger.officer("enchanter") and Ledger.officer("b"))
+assert(not Ledger.officer("a"))
+assert(not Ledger.setOfficerRank(1))
+Ledger.receive("host", { "RANK", "1" })
+equal(Ledger.db.officerRank, 2)
+Ledger.receive("b", { "RANK", "3" })
+equal(Ledger.db.officerRank, 2)
+Ledger.receive("host", { "RANK", "3" })
+Ledger.selectGuild()
+assert(Ledger.officer("a"))
+Ledger.receive("host", { "RANK", "2" })
+assert(not Ledger.officer("a"))
 Ledger.receive("a", { "DKP", "invalid-writer", "a", "100" })
 equal(Ledger.balance("a"), 0)
 Ledger.receive("host", { "DKP", "seed-a", "a", "100" })
 Ledger.receive("host", { "DKP", "seed-a", "a", "100" })
-Ledger.receive("host", { "DKP", "seed-b", "b", "100" })
+Ledger.receive("b", { "DKP", "seed-b", "b", "100" })
 equal(Ledger.balance("a"), 100)
 Ledger.sync()
 advance(1)

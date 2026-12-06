@@ -32,10 +32,9 @@ or most recent auction once you have seen one this session.
 
 Open `/qm` to view your balance. Officers can choose a guild member and enter
 a positive or negative adjustment, force a guild sync, and copy local history.
-By default, the guild leader and rank index 1 are officers. The guild leader
-can send a different cutoff with `/qm rank 2` (or any index from 0 to 9).
-This cutoff includes every rank above it. Run the command with members online
-to distribute a custom cutoff to their addons.
+The top three guild ranks (indices 0, 1, and 2) have officer access. The guild
+leader can extend access to lower ranks with `/qm rank 3` (cutoff range 2–9).
+Run the command with members online to distribute the cutoff to their addons.
 
 New balance changes are sent over guild addon chat. **Force guild sync**
 replays the sender's known ledger to guild members who are online and running

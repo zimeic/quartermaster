@@ -1,6 +1,6 @@
 local _, Q = ...
 local Client, Rules = Q.Client, Q.Rules
-local Ledger = {}
+local Ledger = { minimumOfficerRank = 2 }
 Q.Ledger = Ledger
 
 function Ledger.initialize()
@@ -17,10 +17,17 @@ function Ledger.selectGuild()
     local key = GetRealmName() .. ":" .. name
     local db = QuartermasterDB.guilds[key]
     if not db then
-        db = { changes = {}, logs = {}, officerRank = 1, sequence = 0, minimum = 1 }
+        db = { changes = {}, logs = {}, sequence = 0, minimum = 1 }
         QuartermasterDB.guilds[key] = db
     end
+    db.officerRank = math.max(Ledger.minimumOfficerRank, db.officerRank or 0)
     Ledger.db = db
+end
+
+function Ledger.setOfficerRank(rank)
+    if not rank or rank < Ledger.minimumOfficerRank or rank > 9 then return false end
+    Ledger.db.officerRank = rank
+    return true
 end
 
 function Ledger.officer(player)
@@ -67,10 +74,7 @@ function Ledger.receive(sender, fields)
     local kind, id, player, delta = unpack(fields)
     if kind == "RANK" then
         local member = Client.guild()[sender]
-        local rank = Rules.integer(id)
-        if member.index == 0 and rank and rank >= 0 and rank <= 9 then
-            Ledger.db.officerRank = rank
-        end
+        if member.index == 0 then Ledger.setOfficerRank(Rules.integer(id)) end
     elseif kind == "DKP" and id and id:match("^[%w:-]+$") and player and #player > 0 then
         delta = Rules.integer(delta)
         if delta then Ledger.record(id, player, delta) end

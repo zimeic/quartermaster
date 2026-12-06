@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed officer access for the top three guild ranks, including existing saved profiles.
+
 - Added a minimap button for Guild DKP, Master Loot, and Loot Auction.
 
 - Added the Forever addon for master-loot DKP auctions, manual awards,

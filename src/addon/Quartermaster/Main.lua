@@ -75,7 +75,9 @@ SlashCmdList.QUARTERMASTER = function(command)
         if rank then
             local member = Client.guild()[Client.me()]
             if not Ledger.db or not member or member.index ~= 0 then return Client.notice("Only the guild leader can set officer ranks.") end
-            Ledger.db.officerRank = tonumber(rank)
+            if not Ledger.setOfficerRank(tonumber(rank)) then
+                return Client.notice("Choose a cutoff from 2 to 9. The top three guild ranks always have officer access.")
+            end
             Ledger.sync()
         else
             Windows.showManagement()
