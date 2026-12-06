@@ -271,3 +271,57 @@ end
 function Windows.updateManagement()
     if Windows.management and Windows.management:IsShown() then Windows.showManagement() end
 end
+
+local function canOpenLoot()
+    return Auctions.lootOpen and Client.isMaster() or false
+end
+
+local function canOpenAuction()
+    return Windows.auction ~= nil and Auctions.display ~= nil
+end
+
+function Windows.openLoot()
+    if canOpenLoot() then Windows.showLoot() end
+end
+
+function Windows.openAuction()
+    if canOpenAuction() then Windows.auction:Show() end
+end
+
+function Windows.createMinimapButton()
+    if Windows.minimapButton or not Minimap or not MenuUtil or not MenuUtil.CreateContextMenu then return end
+
+    local launcher = CreateFrame("Button", "QuartermasterMinimapButton", Minimap)
+    launcher:SetSize(31, 31)
+    launcher:SetPoint("CENTER", Minimap, "BOTTOMLEFT", 24, 14)
+    launcher:SetFrameLevel(Minimap:GetFrameLevel() + 8)
+
+    local icon = launcher:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(19, 19)
+    icon:SetPoint("CENTER")
+    icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_01")
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+    local border = launcher:CreateTexture(nil, "OVERLAY")
+    border:SetSize(53, 53)
+    border:SetPoint("TOPLEFT")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    launcher:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+
+    launcher:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:SetText("Quartermaster")
+        GameTooltip:Show()
+    end)
+    launcher:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    launcher:SetScript("OnClick", function(self)
+        GameTooltip:Hide()
+        MenuUtil.CreateContextMenu(self, function(_, menu)
+            menu:CreateTitle("Quartermaster")
+            menu:CreateButton("Guild DKP", Windows.showManagement)
+            menu:CreateButton("Master Loot", Windows.openLoot):SetEnabled(canOpenLoot())
+            menu:CreateButton("Loot Auction", Windows.openAuction):SetEnabled(canOpenAuction())
+        end)
+    end)
+    Windows.minimapButton = launcher
+end

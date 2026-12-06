@@ -5,6 +5,11 @@ and restart WoW. The addon targets interface 16001. Each raider who wants to
 bid needs the addon. The loot master needs a configured in-game guild officer
 rank to run auctions.
 
+Click the **Quartermaster coin** on the minimap to open **Guild DKP**,
+**Master Loot**, or **Loot Auction**. Master Loot is available to the loot
+master while the corpse loot window is open. Loot Auction reopens the current
+or most recent auction once you have seen one this session.
+
 ## Loot
 
 1. Use Master Looter and open the boss corpse. The loot list opens for the

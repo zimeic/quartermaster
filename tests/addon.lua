@@ -185,3 +185,63 @@ Auctions.receive("host", "Host", "RAID", { "END", "next", "A" })
 equal(Auctions.display.namesShown[1], "A")
 equal(Auctions.display.status, "A")
 print("PASS raid client bid and results")
+
+assert(loadfile(folder .. "Windows.lua"))("Quartermaster", Q)
+local Windows = Q.Windows
+local function noop() end
+local texture = { SetSize = noop, SetPoint = noop, SetTexture = noop, SetTexCoord = noop }
+local launcher = {
+    SetSize = noop, SetPoint = noop, SetFrameLevel = noop, SetHighlightTexture = noop,
+    CreateTexture = function() return texture end,
+    SetScript = function(self, event, callback) self[event] = callback end,
+}
+local created, entries, opened = 0, {}, nil
+Minimap = { GetFrameLevel = function() return 1 end }
+GameTooltip = { Hide = noop }
+function CreateFrame(kind, name, parent)
+    equal(kind, "Button")
+    equal(name, "QuartermasterMinimapButton")
+    equal(parent, Minimap)
+    created = created + 1
+    return launcher
+end
+MenuUtil = { CreateContextMenu = function(owner, populate)
+    equal(owner, launcher)
+    entries = {}
+    populate(owner, {
+        CreateTitle = noop,
+        CreateButton = function(_, text, callback)
+            local entry = { enabled = true, open = callback }
+            entries[text] = entry
+            return { SetEnabled = function(_, enabled) entry.enabled = enabled end }
+        end,
+    })
+end }
+Windows.showManagement = function() opened = "dkp" end
+Windows.showLoot = function() opened = "loot" end
+Windows.createMinimapButton()
+Windows.createMinimapButton()
+equal(created, 1)
+
+launcher:OnClick()
+equal(entries["Master Loot"].enabled, false)
+equal(entries["Loot Auction"].enabled, false)
+entries["Guild DKP"].open()
+equal(opened, "dkp")
+
+currentPlayer = "host"
+Windows.auction = { Show = function() opened = "auction" end }
+launcher:OnClick()
+equal(entries["Master Loot"].enabled, true)
+equal(entries["Loot Auction"].enabled, true)
+entries["Master Loot"].open()
+equal(opened, "loot")
+entries["Loot Auction"].open()
+equal(opened, "auction")
+
+Auctions.lootOpen = false
+entries["Master Loot"].open()
+equal(opened, "auction")
+launcher:OnClick()
+equal(entries["Master Loot"].enabled, false)
+print("PASS minimap menu actions and availability")

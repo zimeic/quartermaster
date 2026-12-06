@@ -13,6 +13,7 @@ function events.ADDON_LOADED(name)
 end
 
 function events.PLAYER_ENTERING_WORLD()
+    Windows.createMinimapButton()
     Ledger.selectGuild()
     if C_GuildInfo and C_GuildInfo.GuildRoster and IsInGuild() then C_GuildInfo.GuildRoster() end
 end
@@ -61,9 +62,9 @@ SLASH_QUARTERMASTER1 = "/quartermaster"
 SLASH_QUARTERMASTER2 = "/qm"
 SlashCmdList.QUARTERMASTER = function(command)
     if command == "loot" then
-        if Auctions.lootOpen and Client.isMaster() then Windows.showLoot() end
+        Windows.openLoot()
     elseif command == "auction" then
-        if Windows.auction and Auctions.display then Windows.auction:Show() end
+        Windows.openAuction()
     elseif command == "check" then
         Client.notice(("Master looter: %s | Loot award API: %s | Addon messages restricted: %s"):format(
             tostring(Client.master()), tostring(type(GiveMasterLoot) == "function" and type(GetMasterLootCandidate) == "function"),
